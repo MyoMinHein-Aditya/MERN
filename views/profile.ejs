@@ -7,7 +7,12 @@
 </head>
 <body>
     <h1>this is <%= user.name %>'s  profile</h1>
-    
+    <% currentuserkeorders.forEach((order)=>{ %>
+        <div>
+            <h2><%= order.course.name %></h2>
+            <p><%= order.course.description %></p>
+        </div>
+    <% }) %>
     <script>
     </script>
 </body>

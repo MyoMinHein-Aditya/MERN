@@ -72,9 +72,6 @@ server.post('/register', (req, res) => {
 
 })
 
-
-
-
 server.get('/register', (req, res) => {
     res.render('register.ejs')
 })
@@ -90,29 +87,35 @@ server.get('/home', (req, res) => {
 })
 
 server.get('/courses', (req, res) => {
+    if (req.currentloggedinuser != undefined) {
+        res.render('courses.ejs', { isloggedin: true, currentloggedinuser: req.currentloggedinuser })
+    } else {
+        res.render('courses.ejs', { isloggedin: false })
+    }
     let coursearray = JSON.parse(coursesdata)
     let teamarray = JSON.parse(team)
     coursearray.forEach((course) => {
         let instructor = teamarray.find(member => member.id == course.instructor)
         course.instructor = instructor
     });
-
     res.render('courses.ejs', {
         coursearray: coursearray
-
     })
 })
 
-
-
 server.post('/createorder', (req, res) => {
     //user
-    let userid = 3
     let courseid = req.body.courseid
 
-    res.send("user is enrolled in the course")
+    let newordsersarray = JSON.parse(orders)
+    newordsersarray.push({
+        orderid: newordsersarray + 1,
+        courseid: courseid,
+        userid: req.currentloggedinuser.id
+    })
+    fs.writeFileSync('orders.json', JSON.stringify(newordsersarray), 'utf-8')
+    res.send('user is enrolled in the course')
 })
-
 
 server.get('/getallcourses', (req, res) => {
     let coursearray = JSON.parse(coursesdata)
@@ -172,9 +175,15 @@ server.post('/createorder', (req, res) => {
 server.get('/profile', (req, res) => {
     let wopuraobj = jwt.verify(req.cookies.jwttoken, chabi)
     let user = JSON.parse(users).find(usr => usr.email == wopuraobj.useremail)
+    let currentuserkeorders = JSON.parse(orders).filter(ord => ord.userid == user.id)
+    console.log(currentuserkeorders)
+    currentuserkeorders.forEach((order) => {
+        let currentcourse = JSON.parse(coursesdata).find(crs => crs.id == order.courseid)
+        order.course = currentcourse
+    });
+    console.log(currentuserkeorders)
 
-
-    res.render('profile.ejs', { user })
+    res.render('profile.ejs', { user, currentuserkeorders })
 })
 
 

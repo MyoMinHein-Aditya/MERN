@@ -1125,12 +1125,19 @@
         <a href="index.html#privacy">Privacy Policy</a>
         <a href="index.html#team">Team</a>
       </nav>
-      <div class="nav-cta">
-        <a href="#" class="login" style="font-weight:600">Log in</a>
-        <a href="index.html#join" class="btn btn-primary">Sign up free</a>
-        <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"
-          aria-controls="menu"><span></span><span></span><span></span></button>
-      </div>
+      <% if(isloggedin==true){ %>
+        <h1>
+          <%= currentloggedinuser.name %>
+        </h1>
+        <% }else{ %>
+          <div class="nav-cta">
+            <a href="/login" class="login" style="font-weight:600">Log in</a>
+            <a href="#join" class="btn btn-primary">Sign up free</a>
+            <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"
+              aria-controls="menu"><span></span><span></span><span></span></button>
+          </div>
+
+          <% } %>
     </div>
   </header>
 
@@ -1167,7 +1174,7 @@
                 </div>
                 <div class="facts"><span class="rate">★ 4.8</span><span>10 lessons</span><span>6 hours</span></div>
                 <div class="foot"><span class="price">₹ <%= course.price %><small>₹999</small></span>
-                  <form action="/createorder" method="post"> <input type="hidden" name="courseid" value=""> <button
+                  <form action="/createorder" method="post"> <input type="hidden" name="courseid" value="<%= course.id %>"> <button
                       class="btn btn-primary enroll" data-name="Python for Beginners" type="submit">Enroll now</button>
                   </form>
                 </div>
