@@ -1,75 +1,83 @@
-const http = require('http')
 const fs = require('fs')
-
-// const coursepage = fs.readFileSync('courses.html','utf-8')
-const coursesdata = fs.readFileSync('courses.json', 'utf-8')
-const team = fs.readFileSync('teammembers.json', 'utf-8')
-
-const users = fs.readFileSync('users.json', 'utf-8')
-// const loginpage = fs.readFileSync('login.html','utf-8')
-const orders = fs.readFileSync('orders.json', 'utf-8')
-const cookieparser = require('cookie-parser')
+const path = require('path')
 const express = require('express')
+const cookieparser = require('cookie-parser')
 const jwt = require('jsonwebtoken')
 const bcrypt = require('bcrypt')
-const chabi = "Aditya@123"
-// const    profilepage = fs.readFileSync('profile.html','utf-8')
+const { chabi } = require('./authConfig')
 const postlogin = require('./controllers/postlogin')
 
-const server = express();
+// Data files are read on every request so changes written to disk are always visible.
+const readJson = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, file), 'utf-8'))
+const writeJson = (file, data) => fs.writeFileSync(path.join(__dirname, file), JSON.stringify(data, null, 2), 'utf-8')
+const nextId = (list, key) => list.reduce((max, item) => Math.max(max, item[key]), 0) + 1
+
+// courses joined with their instructor from teammembers.json
+function loadCourses() {
+    const team = readJson('teammembers.json')
+    return readJson('courses.json').map(course => ({
+        ...course,
+        instructor: team.find(member => member.id == course.instructor)
+    }))
+}
+
+const server = express()
 
 // middlewares
 
-server.use(express.json({ limit: '100kb' }));
-server.use(express.urlencoded({ extended: true }));
+server.use(express.json({ limit: '100kb' }))
+server.use(express.urlencoded({ extended: true }))
 server.use(cookieparser())
 server.set('view engine', 'ejs')
 
+// attach the logged-in user (if the token is valid and the user still exists)
 server.use((req, res, next) => {
-    if (req.cookies.jwttoken != undefined) {
-        let userdetails = jwt.verify(req.cookies.jwttoken, chabi)
-        let user = JSON.parse(users).find(usr => usr.email == userdetails.useremail)
-        if (user != undefined) {
-            req.currentloggedinuser = user
-            next();
-        }
-    } else {
-        next();
+    const token = req.cookies.jwttoken
+    if (token === undefined) return next()
+    try {
+        const { useremail } = jwt.verify(token, chabi)
+        const user = readJson('users.json').find(usr => usr.email == useremail)
+        if (user) req.currentloggedinuser = user
+        else res.clearCookie('jwttoken')
+    } catch (err) {
+        // invalid or expired token
+        res.clearCookie('jwttoken')
     }
+    next()
 })
 
-// user exist karta hai ki nhi 
-server.post('/login', postlogin)
+function requireLogin(req, res, next) {
+    if (req.currentloggedinuser === undefined) return res.redirect('/login')
+    next()
+}
 
+// user exist karta hai ki nhi
+server.post('/login', postlogin)
 
 server.get('/login', (req, res) => {
     res.render('login.ejs')
 })
 
 server.post('/register', (req, res) => {
-    console.log(req.body)
-    let userarray = JSON.parse(users)
-
-    let user = userarray.find(usr => usr.email == req.body.useremail)
-    if (user != undefined) {
-        res.send("tum pahle se registerd ho ")
-    } else {
-
-        // hash 
-        let hash = bcrypt.hashSync(req.body.userpassword, 6)
-        console.log(hash)
-        userarray.push({
-            id: userarray.length + 1,
-            name: req.body.username,
-            email: req.body.useremail,
-            password: hash
-        })
-
-        fs.writeFileSync('users.json', JSON.stringify(userarray), 'utf-8')
-
-        res.send("hogya")
+    const { username, useremail, userpassword } = req.body
+    if (!username || !useremail || !userpassword) {
+        return res.status(400).send("bhaiya sahi se form fill karo")
     }
 
+    const users = readJson('users.json')
+    if (users.find(usr => usr.email == useremail)) {
+        return res.send("tum pahle se registerd ho ")
+    }
+
+    users.push({
+        id: nextId(users, 'id'),
+        name: username,
+        email: useremail,
+        password: bcrypt.hashSync(userpassword, 10)
+    })
+    writeJson('users.json', users)
+
+    res.send("hogya")
 })
 
 server.get('/register', (req, res) => {
@@ -77,116 +85,53 @@ server.get('/register', (req, res) => {
 })
 
 server.get('/home', (req, res) => {
-    if (req.currentloggedinuser != undefined) {
-        res.render('home.ejs', { isloggedin: true, currentloggedinuser: req.currentloggedinuser })
-
-    } else {
-        res.render('home.ejs', { isloggedin: false })
-    }
-
+    res.render('home.ejs', { isloggedin: req.currentloggedinuser !== undefined, currentloggedinuser: req.currentloggedinuser })
 })
 
 server.get('/courses', (req, res) => {
-    if (req.currentloggedinuser != undefined) {
-        res.render('courses.ejs', { isloggedin: true, currentloggedinuser: req.currentloggedinuser })
-    } else {
-        res.render('courses.ejs', { isloggedin: false })
-    }
-    let coursearray = JSON.parse(coursesdata)
-    let teamarray = JSON.parse(team)
-    coursearray.forEach((course) => {
-        let instructor = teamarray.find(member => member.id == course.instructor)
-        course.instructor = instructor
-    });
     res.render('courses.ejs', {
-        coursearray: coursearray
+        isloggedin: req.currentloggedinuser !== undefined,
+        currentloggedinuser: req.currentloggedinuser,
+        coursearray: loadCourses()
     })
 })
 
-server.post('/createorder', (req, res) => {
-    //user
-    let courseid = req.body.courseid
+server.post('/createorder', requireLogin, (req, res) => {
+    const courseid = Number(req.body.courseid)
+    if (!readJson('courses.json').find(course => course.courseid === courseid)) {
+        return res.status(400).send("course nahi mila")
+    }
 
-    let newordsersarray = JSON.parse(orders)
-    newordsersarray.push({
-        orderid: newordsersarray + 1,
+    const orders = readJson('orders.json')
+    orders.push({
+        orderid: nextId(orders, 'orderid'),
         courseid: courseid,
         userid: req.currentloggedinuser.id
     })
-    fs.writeFileSync('orders.json', JSON.stringify(newordsersarray), 'utf-8')
+    writeJson('orders.json', orders)
+
     res.send('user is enrolled in the course')
 })
 
 server.get('/getallcourses', (req, res) => {
-    let coursearray = JSON.parse(coursesdata)
-    let teamarray = JSON.parse(team)
-    coursearray.forEach((course) => {
-        let instructor = teamarray.find(member => member.id == course.instructor)
-        course.instructor = instructor
-    });
-
-    res.send(JSON.stringify(coursearray))
+    res.json(loadCourses())
 })
 
 server.get('/team', (req, res) => {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.json(JSON.parse(team));
-});
-
-// const server = http.createServer((req,res)=>{
-//     console.log(req.url)
-//     if(req.url =="/home"){
-//     res.end(homepage)
-
-//     }else if(req.url == '/courses'){
-//         res.end(coursepage)
-//     }else if(req.url == '/getallcourses'){
-
-// let coursearray = JSON.parse(coursesdata)
-// let teamarray = JSON.parse(team)
-//     coursearray.forEach((course) => {
-//         let instructor = teamarray.find(member=>member.id == course.instructor)
-//         course.instructor = instructor
-//     });
-//         res.end(JSON.stringify(coursearray))
-//     }
-// })
-
-
-server.post('/createorder', (req, res) => {
-    // user 
-    console.log(req.currentloggedinuser)
-
-    let courseid = req.body.courseid
-
-    let newordsersarray = JSON.parse(orders)
-    newordsersarray.push({
-        orderid: newordsersarray + 1,
-        courseid: courseid,
-        userid: req.currentloggedinuser.id
-    })
-    fs.writeFileSync('orders.json', JSON.stringify(newordsersarray), 'utf-8')
-
-
-
-    res.send('user is enrolled in the course')
+    res.setHeader('Access-Control-Allow-Origin', '*')
+    res.json(readJson('teammembers.json'))
 })
 
-server.get('/profile', (req, res) => {
-    let wopuraobj = jwt.verify(req.cookies.jwttoken, chabi)
-    let user = JSON.parse(users).find(usr => usr.email == wopuraobj.useremail)
-    let currentuserkeorders = JSON.parse(orders).filter(ord => ord.userid == user.id)
-    console.log(currentuserkeorders)
-    currentuserkeorders.forEach((order) => {
-        let currentcourse = JSON.parse(coursesdata).find(crs => crs.id == order.courseid)
-        order.course = currentcourse
-    });
-    console.log(currentuserkeorders)
+server.get('/profile', requireLogin, (req, res) => {
+    const user = req.currentloggedinuser
+    const courses = readJson('courses.json')
+    const currentuserkeorders = readJson('orders.json')
+        .filter(ord => ord.userid == user.id)
+        .map(ord => ({ ...ord, course: courses.find(crs => crs.courseid == ord.courseid) }))
+        .filter(ord => ord.course !== undefined)
 
     res.render('profile.ejs', { user, currentuserkeorders })
 })
-
-
 
 server.listen(5000, () => {
     console.log("mai sun rha hun .. ")

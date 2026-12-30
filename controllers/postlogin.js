@@ -1,22 +1,17 @@
 const fs = require('fs')
-
-const users = fs.readFileSync('users.json', 'utf-8')
+const path = require('path')
 const jwt = require('jsonwebtoken')
 const bcrypt = require('bcrypt')
-const chabi = "Aditya@123"
-
-
-
+const { chabi } = require('../authConfig')
 
 function postlogin(req, res) {
-    console.log(req.cookies)
-    let userarray = JSON.parse(users)
-    let user = userarray.find(usr => usr.email == req.body.useremail)
+    // read on every request so newly registered users can log in without a restart
+    const userarray = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'users.json'), 'utf-8'))
+    const user = userarray.find(usr => usr.email == req.body.useremail)
     if (user != undefined) {
-        let kyapasswordsahihai = bcrypt.compareSync(req.body.userpassword, user.password)
+        const kyapasswordsahihai = bcrypt.compareSync(req.body.userpassword || '', user.password)
         if (kyapasswordsahihai) {
-            let token = jwt.sign({ 'useremail': user.email }, chabi, { expiresIn: '1h' })
-            console.log(token)
+            const token = jwt.sign({ 'useremail': user.email }, chabi, { expiresIn: '1h' })
             res.cookie('jwttoken', token, { maxAge: 20000000, httpOnly: true })
 
             res.send("login sucrefull")
@@ -26,7 +21,6 @@ function postlogin(req, res) {
     } else {
         res.send("bhai phale rgister karke aao")
     }
-
 }
 
 module.exports = postlogin

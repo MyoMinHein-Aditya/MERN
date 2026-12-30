@@ -1,17 +1,22 @@
 [
-    {
-        "order_id": 1,
-        "user_id": 2,
-        "course_id": 3
-    },
-    {
-        "order_id": 2,
-        "user_id": 3,
-        "course_id": "1"
-    },
-    {
-        "order_id": 3,
-        "user_id": 3,
-        "course_id": "2"
-    }
+  {
+    "orderid": 1,
+    "userid": 2,
+    "courseid": 3
+  },
+  {
+    "orderid": 2,
+    "userid": 3,
+    "courseid": 1
+  },
+  {
+    "orderid": 3,
+    "userid": 3,
+    "courseid": 2
+  },
+  {
+    "orderid": 4,
+    "courseid": 2,
+    "userid": 1
+  }
 ]

@@ -3,25 +3,25 @@
     "id": 1,
     "name": "pulkit",
     "email": "pulkit@gmail.com",
-    "password": "asdf"
+    "password": "$2b$10$UE5cSNwNQUczG7HSO7kdkepp0T1YW1rM3WndKyXI6nb70LpgVqdaK"
   },
   {
     "id": 2,
     "name": "Jatin ",
     "email": "jatin@gmail.com",
-    "password": "kuchbhi"
+    "password": "$2b$10$nlY4uEJZweTiVH6p9gkiqOnxgCuw3kgvDDHx9A9/Pnbm0BkpVOfjO"
   },
   {
     "id": 3,
     "name": "Kalpataru",
     "email": "kalp@gmail.com",
-    "password": "asdf"
+    "password": "$2b$10$ZD/NEWHFWe8wS3kzQ392v.id5yp6tNcu8U6j7W7r2Q3QlDbiYQUYa"
   },
   {
     "id": 4,
     "name": "Aditya",
     "email": "aditya.bajoria0208@gmail.com",
-    "password": "kuchbhi"
+    "password": "$2b$10$oKNjPYK5uho8t2gZ8hIt0eTyvnyhliqKHuLZuP0DEuSQHUf13aTTm"
   },
   {
     "id": 5,
@@ -40,5 +40,17 @@
     "name": "aditya",
     "email": "aditya.baj@gmail.com",
     "password": "$2b$10$EaJ8jIRRpc3dmEtM4Ghnmu1uZ5qEL/cbniVYkL/RMFfQtmbXEkH5G"
+  },
+  {
+    "id": 8,
+    "name": "Test",
+    "email": "t29131@x.com",
+    "password": "$2b$10$SLJ64HkNoWfZjXy.g8eHkuj4uAa54d/Im478R8oBIU/j3jR/GOI6G"
+  },
+  {
+    "id": 9,
+    "name": "Test",
+    "email": "zz7846@x.com",
+    "password": "$2b$10$3O6pFAR4840XTFz3r/BlGepfC54wHFdMdntlh0mIJHIRt9cVcJSz6"
   }
 ]
