@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "name": "pulkit",
+    "email": "pulkit@gmail.com",
+    "password": "asdf"
+  },
+  {
+    "id": 2,
+    "name": "Jatin ",
+    "email": "jatin@gmail.com",
+    "password": "kuchbhi"
+  },
+  {
+    "id": 3,
+    "name": "Kalpataru",
+    "email": "kalp@gmail.com",
+    "password": "asdf"
+  },
+  {
+    "id": 4,
+    "name": "Aditya",
+    "email": "aditya.bajoria0208@gmail.com",
+    "password": "kuchbhi"
+  },
+  {
+    "id": 5,
+    "name": "Jainish",
+    "email": "jainish@gmail.com",
+    "password": "$2b$06$9H3r2TceQbuOXWCKNZeeqezqJZHk5nPn3WY..D3DKY8tndomWbjHq"
+  },
+  {
+    "id": 6,
+    "name": "Aditya",
+    "email": "aditya@gmail.com",
+    "password": "$2b$10$dFw9LFrVowf53.hDiMd//erH0VhFl07KYZ9r8xJk4WLSWd5NdKC1a"
+  },
+  {
+    "id": 7,
+    "name": "aditya",
+    "email": "aditya.baj@gmail.com",
+    "password": "$2b$10$EaJ8jIRRpc3dmEtM4Ghnmu1uZ5qEL/cbniVYkL/RMFfQtmbXEkH5G"
+  }
+]
